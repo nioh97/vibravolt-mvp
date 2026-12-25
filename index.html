@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VibraVolt | Vibration-Powered Truck Electronics</title>
+<style>
+:root{
+  --navy:#0b2a5b; --navy2:#123a7a; --saffron:#f4791f; --green:#138808;
+  --ink:#1a2333; --muted:#5b6b82; --line:#dbe3ef; --bg:#f4f7fb; --card:#fff;
+  --ok:#0e7c3e; --warn:#b45309; --radius:14px;
+  --shadow:0 2px 10px rgba(11,42,91,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.tricolor{height:5px;background:linear-gradient(90deg,var(--saffron) 0 33.3%,#fff 33.3% 66.6%,var(--green) 66.6% 100%)}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:20px 0 26px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;border-radius:12px;background:var(--saffron);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+.brand h1{font-size:28px;letter-spacing:.3px}
+.brand p{opacity:.85;font-size:14px;margin-top:2px}
+.badge{margin-left:auto;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600}
+main{padding:24px 0 40px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:20px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.card h2{font-size:16px;color:var(--navy);margin-bottom:4px}
+.card .sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.preset{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:12px 8px;cursor:pointer;text-align:center;font-weight:600;font-size:14px;color:var(--ink);transition:.15s}
+.preset small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:3px}
+.preset:hover{border-color:var(--navy2)}
+.preset.active{border-color:var(--saffron);background:#fff6ee;color:var(--navy)}
+label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin:14px 0 6px}
+label output{color:var(--saffron);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--saffron);height:28px}
+.note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--navy2);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.kpi.hot{border-top-color:var(--saffron)}
+.kpi .v{font-size:30px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:15px;color:var(--muted);font-weight:600}
+.kpi .k{font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+canvas{width:100%;height:190px;display:block}
+.bars{margin-top:6px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 92px;align-items:center;gap:12px;margin:12px 0;font-size:13.5px}
+.bar-track{height:14px;background:#e8eef7;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;transition:width .25s}
+.bar-val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.charge{height:22px;background:#e8eef7;border-radius:999px;overflow:hidden;margin:8px 0 6px}
+.charge-fill{height:100%;background:linear-gradient(90deg,var(--green),#2fbf71);transition:width .3s}
+.status{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pill{font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;background:#eef4ff;color:var(--navy)}
+.pill.on{background:#e6f6ec;color:var(--ok)}
+.pill.warn{background:#fdf3e3;color:var(--warn)}
+.log{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#0d1b33;color:#bfe3c8;border-radius:10px;padding:14px;height:132px;overflow-y:auto;line-height:1.7}
+.log .dim{color:#7d93b5}
+footer{padding:22px 0 34px;color:var(--muted);font-size:13px;text-align:center}
+.stack{display:flex;flex-direction:column;gap:20px}
+</style>
+</head>
+<body>
+<div class="tricolor"></div>
+<header><div class="wrap"><div class="brand">
+  <div class="logo">V</div>
+  <div><h1>VibraVolt</h1><p>Vibration-powered supply for low-energy truck electronics</p></div>
+  <div class="badge">MVP &middot; Simulated Hardware</div>
+</div></div></header>
+
+<main><div class="wrap">
+<div class="kpis">
+  <div class="kpi hot"><div class="v" id="kPower">0.0 <small>mW</small></div><div class="k">Harvested Power</div></div>
+  <div class="kpi"><div class="v" id="kVolt">3.30 <small>V</small></div><div class="k">Regulated Output</div></div>
+  <div class="kpi"><div class="v" id="kCap">0 <small>%</small></div><div class="k">Supercapacitor</div></div>
+  <div class="kpi"><div class="v" id="kRoad">--</div><div class="k">Road Condition</div></div>
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>Simulated Truck Vibration</h2>
+    <p class="sub">Hardware input simulation. Pick a driving condition or tune manually.</p>
+    <div class="presets" id="presets">
+      <button class="preset" data-f="28" data-a="0.35">Idling<small>engine only</small></button>
+      <button class="preset active" data-f="32" data-a="0.8">City Road<small>stop and go</small></button>
+      <button class="preset" data-f="45" data-a="0.55">Highway<small>smooth cruise</small></button>
+      <button class="preset" data-f="18" data-a="1.6">Potholes<small>rough stretch</small></button>
+    </div>
+    <label>Vibration frequency <output id="oFreq">32 Hz</output></label>
+    <input type="range" id="freq" min="5" max="120" value="32">
+    <label>Vibration strength <output id="oAmp">0.80 g</output></label>
+    <input type="range" id="amp" min="0.05" max="2" step="0.05" value="0.8">
+    <p class="note">Simulation model: hybrid piezo + magnet-coil harvesting with separate rectifiers, supercapacitor buffering and duty-cycled load. Power figures are modelled estimates for demonstration, to be verified on the physical rig.</p>
+  </section>
+
+  <div class="stack">
+    <section class="card">
+      <h2>Live Vibration Signal</h2>
+      <p class="sub">The same signal that powers the device also senses the road.</p>
+      <canvas id="wave" width="900" height="220"></canvas>
+      <div class="bars">
+        <div class="bar-row"><span>Piezo array</span><div class="bar-track"><div class="bar-fill" id="barPiezo" style="background:var(--saffron);width:0%"></div></div><span class="bar-val" id="valPiezo">0 mW</span></div>
+        <div class="bar-row"><span>Magnet + coil</span><div class="bar-track"><div class="bar-fill" id="barEm" style="background:var(--navy2);width:0%"></div></div><span class="bar-val" id="valEm">0 mW</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Energy Budget</h2>
+      <p class="sub">Supercapacitor charges from vibration. The load wakes, transmits, then sleeps.</p>
+      <div class="charge"><div class="charge-fill" id="capFill" style="width:0%"></div></div>
+      <div class="status">
+        <span class="pill" id="pillState">State: Charging</span>
+        <span class="pill" id="pillLoad">Load: Sleeping</span>
+        <span class="pill" id="pillPackets">Packets sent: 0</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Device Log</h2>
+      <p class="sub">Energy-aware firmware events, as the ESP32 would report them.</p>
+      <div class="log" id="log"></div>
+    </section>
+  </div>
+</div>
+</div></main>
+<footer>VibraVolt &middot; Quasar 5.0 &middot; Team Tech Spartans &middot; Simulated MVP for demonstration</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let freq=32, amp=0.8, cap=18, packets=0, t=0, lastTx=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+// Model: piezo peaks near 60Hz resonance (plucking lifts effective response),
+// EM coil stronger at low frequency / large displacement.
+function harvest(f,a){
+  const piezo=7.5*Math.exp(-Math.pow((f-60)/38,2))*Math.pow(a,1.6);
+  const em=5.2*Math.exp(-Math.pow((f-24)/26,2))*Math.pow(a,1.8);
+  return {piezo,em,total:piezo+em};
+}
+function roadScore(f,a){
+  if(a<0.45)return"Smooth";
+  if(a<0.95)return"Moderate";
+  if(a<1.35)return"Rough";
+  return"Pothole Alert";
+}
+function log(msg){
+  const el=$("log"),time=new Date().toLocaleTimeString("en-IN",{hour12:false});
+  el.innerHTML+=`<div><span class="dim">[${time}]</span> ${msg}</div>`;
+  el.scrollTop=el.scrollHeight;
+}
+log("VibraVolt firmware boot, supercapacitor check OK");
+log("Harvester online: piezo array + magnet-coil, separate rectifiers");
+
+document.querySelectorAll(".preset").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".preset").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  freq=+b.dataset.f; amp=+b.dataset.a;
+  $("freq").value=freq; $("amp").value=amp; syncLabels();
+  log(`Driving condition changed: ${b.firstChild.textContent.trim()}`);
+});
+function syncLabels(){$("oFreq").textContent=freq+" Hz";$("oAmp").textContent=amp.toFixed(2)+" g";}
+$("freq").oninput=e=>{freq=+e.target.value;syncLabels();};
+$("amp").oninput=e=>{amp=+e.target.value;syncLabels();};
+syncLabels();
+
+const cv=$("wave"),ctx=cv.getContext("2d");
+function drawWave(){
+  const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle="#e3ebf6";ctx.lineWidth=1;
+  for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
+  ctx.strokeStyle="#f4791f";ctx.lineWidth=2.5;ctx.beginPath();
+  for(let x=0;x<W;x++){
+    const ph=x/W*Math.PI*2*(freq/9)+t*6;
+    const env=0.75+0.25*Math.sin(x/W*Math.PI*3+t*1.7);
+    const y=H/2+Math.sin(ph)*amp*52*env+Math.sin(ph*2.7)*amp*10;
+    x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+}
+
+setInterval(()=>{
+  t+=0.05;
+  const h=harvest(freq,amp);
+  const jitter=1+(Math.random()-0.5)*0.14;
+  const total=h.total*jitter;
+  // supercap: charge from harvest, drain on transmit bursts
+  cap=clamp(cap+total*0.55-0.35,0,100);
+  const now=Date.now();
+  let state="Charging",load="Sleeping";
+  if(cap>72&&now-lastTx>2600){
+    lastTx=now;packets++;cap-=16;
+    state="Transmitting";load="BLE burst, 20 mA peak";
+    log(`BLE packet #${packets} sent | ${total.toFixed(1)} mW harvested | road: ${roadScore(freq,amp)} | cap ${Math.round(cap)}%`);
+  }else if(cap>72){state="Ready";load="Waking";}
+  else if(total<0.25){state="Low vibration";load="Deep sleep";}
+  $("kPower").innerHTML=total.toFixed(1)+' <small>mW</small>';
+  $("kVolt").innerHTML=(cap>4?3.30:2.85).toFixed(2)+' <small>V</small>';
+  $("kCap").innerHTML=Math.round(cap)+' <small>%</small>';
+  $("kRoad").textContent=roadScore(freq,amp);
+  $("barPiezo").style.width=clamp(h.piezo/9*100,0,100)+"%";
+  $("barEm").style.width=clamp(h.em/9*100,0,100)+"%";
+  $("valPiezo").textContent=h.piezo.toFixed(1)+" mW";
+  $("valEm").textContent=h.em.toFixed(1)+" mW";
+  $("capFill").style.width=cap+"%";
+  $("pillState").textContent="State: "+state;
+  $("pillState").className="pill"+(state==="Transmitting"?" on":state==="Low vibration"?" warn":"");
+  $("pillLoad").textContent="Load: "+load;
+  $("pillPackets").textContent="Packets sent: "+packets;
+  drawWave();
+},120);
+</script>
+</body>
+</html>
