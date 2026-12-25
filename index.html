@@ -117,6 +117,17 @@ footer{padding:22px 0 34px;color:var(--muted);font-size:13px;text-align:center}
     </section>
 
     <section class="card">
+      <h2>Fleet Impact</h2>
+      <p class="sub">What the fleet owner actually sees.</p>
+      <div class="status">
+        <span class="pill on" id="pillUptime">Tracker uptime: 100%</span>
+        <span class="pill" id="pillPotholes">Potholes detected: 0</span>
+        <span class="pill" id="pillEnergy">Energy harvested: 0 J</span>
+        <span class="pill" id="pillBattery">Battery replacements avoided: 1</span>
+      </div>
+    </section>
+
+    <section class="card">
       <h2>Device Log</h2>
       <p class="sub">Energy-aware firmware events, as the ESP32 would report them.</p>
       <div class="log" id="log"></div>
@@ -128,7 +139,7 @@ footer{padding:22px 0 34px;color:var(--muted);font-size:13px;text-align:center}
 
 <script>
 const $=id=>document.getElementById(id);
-let freq=32, amp=0.8, cap=18, packets=0, t=0, lastTx=0;
+let freq=32, amp=0.8, cap=18, packets=0, t=0, lastTx=0, joules=0, potholes=0, lastPothole=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // Model: piezo peaks near 60Hz resonance (plucking lifts effective response),
@@ -207,6 +218,10 @@ setInterval(()=>{
   $("pillState").className="pill"+(state==="Transmitting"?" on":state==="Low vibration"?" warn":"");
   $("pillLoad").textContent="Load: "+load;
   $("pillPackets").textContent="Packets sent: "+packets;
+  joules+=total/1000*0.12;
+  if(amp>1.35&&now-lastPothole>3000){lastPothole=now;potholes++;log(`Pothole event detected from vibration signature, count ${potholes}`);}
+  $("pillPotholes").textContent="Potholes detected: "+potholes;
+  $("pillEnergy").textContent="Energy harvested: "+joules.toFixed(2)+" J";
   drawWave();
 },120);
 </script>
